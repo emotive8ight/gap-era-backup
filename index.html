@@ -1145,6 +1145,14 @@
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
+  .audio-hint {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--forum-gold);
+    display: none;
+    letter-spacing: 0.03em;
+  }
+  .audio-hint.show { display: inline; }
   @media (prefers-reduced-motion: reduce) {
     .eq-bars.playing span, .dock-btn.pulse-unlock { animation: none; }
   }
@@ -1207,6 +1215,7 @@
       </select>
       <button class="dock-btn" id="btn-bgm-next" onclick="nextBGMTrack()" title="Next Track (N)">&#9197;</button>
       <button class="dock-btn" onclick="document.getElementById('bgm-file-import').click()" title="Load your own MP3/WAV/OGG track">+ Track</button>
+      <span class="audio-hint" id="bgm-hint">Browser paused autoplay &mdash; click anywhere for music</span>
       <input id="bgm-file-import" type="file" accept="audio/*" style="display:none" onchange="loadCustomBGM(event)" />
     </div>
     <div class="bar-group">
@@ -1214,7 +1223,7 @@
       <button class="dock-btn" id="btn-crt" onclick="toggleCRT()" title="Toggle retro CRT scanlines (R)">CRT: OFF</button>
     </div>
   </div>
-  <audio id="site-bgm-audio" preload="auto" loop></audio>
+  <audio id="site-bgm-audio" src="audio/gapfiles_theme.mp3" autoplay playsinline preload="auto" loop></audio>
 
   <!-- CLASSIC CHROME NAVIGATION -->
   <div class="nav-chrome">
@@ -1331,7 +1340,7 @@
   </div>
 </div>
 
-<script src="config.js?v=20261226163348"></script>
+<script src="config.js?v=20261226163902"></script>
 <script>
 // ==================== UI CLICKS & AMBIENT MUSIC ENGINE ====================
 let sfxEnabled = true;
@@ -1546,11 +1555,24 @@ function effectiveVolume() {
 function getSiteAudioEl() {
   if (!siteAudioEl) {
     siteAudioEl = document.getElementById("site-bgm-audio");
-    if (siteAudioEl && !siteAudioEl.getAttribute("src")) {
-      const cfg = window.GAPFILES_CONFIG || {};
-      const vq = cfg.buildVersion ? `?v=${encodeURIComponent(cfg.buildVersion)}` : "";
-      siteAudioEl.src = `audio/gapfiles_theme.mp3${vq}`;
+    if (siteAudioEl) {
       siteAudioEl.loop = true;
+      siteAudioEl.volume = bgmVolume;
+      siteAudioEl.muted = bgmMuted;
+      siteAudioEl.addEventListener("play", () => {
+        if (bgmMood === "theme") {
+          bgmPlaying = true;
+          bgmAwaitingGesture = false;
+          disarmAutoplayUnlock();
+          updateBGMButtonUI();
+        }
+      });
+      siteAudioEl.addEventListener("pause", () => {
+        if (bgmMood === "theme" && !bgmAwaitingGesture) {
+          bgmPlaying = false;
+          updateBGMButtonUI();
+        }
+      });
     }
   }
   return siteAudioEl;
@@ -1571,8 +1593,10 @@ function updateBGMButtonUI() {
   const muteBtn = document.getElementById("btn-mute");
   const eq = document.getElementById("bgm-eq");
   const pct = document.getElementById("bgm-vol-pct");
+  const hint = document.getElementById("bgm-hint");
+  const waiting = bgmAwaitingGesture && !bgmPlaying && !bgmMuted;
   if (btn) {
-    if (bgmAwaitingGesture && !bgmPlaying && !bgmMuted) {
+    if (waiting) {
       btn.textContent = "▶ Start Audio";
       btn.classList.remove("active");
       btn.classList.add("pulse-unlock");
@@ -1581,6 +1605,9 @@ function updateBGMButtonUI() {
       btn.textContent = bgmPlaying ? "❚❚ Pause" : "▶ Play";
       btn.classList.toggle("active", bgmPlaying && !bgmMuted);
     }
+  }
+  if (hint) {
+    hint.classList.toggle("show", waiting);
   }
   if (muteBtn) {
     const effectivelyMuted = bgmMuted || bgmVolume <= 0.001;
@@ -1755,25 +1782,47 @@ function loadCustomBGM(ev) {
 }
 
 let unlockArmed = false;
+function onFirstGestureUnlock(ev) {
+  if (!bgmAwaitingGesture || bgmMuted || bgmPlaying) {
+    disarmAutoplayUnlock();
+    return;
+  }
+  if (ev && ev.target && ev.target.closest && ev.target.closest("#btn-mute, #btn-bgm")) return;
+  startBGM(true);
+}
 function armAutoplayUnlock() {
   if (unlockArmed) return;
   unlockArmed = true;
-  const onFirstGesture = (ev) => {
-    window.removeEventListener("pointerdown", onFirstGesture, true);
-    window.removeEventListener("keydown", onFirstGesture, true);
-    unlockArmed = false;
-    if (!bgmAwaitingGesture || bgmMuted || bgmPlaying) return;
-    if (ev && ev.target && ev.target.closest && ev.target.closest("#btn-mute, #btn-bgm")) return;
-    startBGM(false);
-  };
-  window.addEventListener("pointerdown", onFirstGesture, true);
-  window.addEventListener("keydown", onFirstGesture, true);
+  ["pointerdown", "click", "touchstart", "keydown"].forEach(evt => {
+    window.addEventListener(evt, onFirstGestureUnlock, true);
+  });
+}
+function disarmAutoplayUnlock() {
+  if (!unlockArmed) return;
+  unlockArmed = false;
+  ["pointerdown", "click", "touchstart", "keydown"].forEach(evt => {
+    window.removeEventListener(evt, onFirstGestureUnlock, true);
+  });
 }
 
 function initSiteAudio() {
+  const sa = getSiteAudioEl();
   updateBGMButtonUI();
-  if (!bgmMuted) {
-    startBGM(true);
+  if (bgmMuted) {
+    if (sa) { try { sa.pause(); } catch (e) {} }
+    return;
+  }
+  if (sa && !sa.paused) {
+    bgmPlaying = true;
+    bgmAwaitingGesture = false;
+    updateBGMButtonUI();
+    return;
+  }
+  startBGM(true);
+  if (sa) {
+    sa.addEventListener("canplay", () => {
+      if (!bgmPlaying && !bgmMuted && bgmMood === "theme") startBGM(true);
+    }, { once: true });
   }
 }
 
