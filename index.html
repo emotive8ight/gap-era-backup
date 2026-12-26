@@ -1153,14 +1153,177 @@
     letter-spacing: 0.03em;
   }
   .audio-hint.show { display: inline; }
+
+  /* ================= RETRO PLAYSTATION ENTRY GATE ================= */
+  #enter-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background:
+      radial-gradient(circle at 50% 38%, rgba(199, 26, 28, 0.26) 0%, rgba(10, 10, 10, 0.96) 62%, #000000 100%);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: opacity 0.42s ease, visibility 0.42s ease;
+  }
+  #enter-gate.leaving {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .gate-card {
+    width: min(94vw, 560px);
+    background: linear-gradient(180deg, #141413 0%, #090909 100%);
+    border: 1px solid var(--metallic-border);
+    border-top: 2px solid var(--accent-bright);
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.92), 0 0 42px var(--accent-glow);
+    text-align: center;
+    overflow: hidden;
+  }
+  .gate-chrome {
+    background: var(--chrome-grad);
+    border-bottom: 1px solid var(--metallic-border);
+    border-top: 1px solid var(--chrome-sheen);
+    padding: 6px 14px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: #e6e6e2;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .gate-body {
+    padding: 28px 24px 22px;
+  }
+  .gate-logos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .gate-logos img.ps-logo {
+    height: 46px;
+    border: 1px solid var(--metallic-border);
+  }
+  .gate-logos img.msg-boards {
+    height: 28px;
+    filter: invert(1) brightness(1.08);
+  }
+  .gate-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--accent-bright);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .gate-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+  .gate-stats {
+    background: #060606;
+    border: 1px solid var(--hairline-border);
+    padding: 7px 12px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 22px;
+    letter-spacing: 0.04em;
+  }
+  .gate-stats strong { color: #ffffff; }
+  .gate-enter-btn {
+    width: 100%;
+    padding: 15px 22px;
+    background: linear-gradient(180deg, #df2629 0%, #a81517 55%, #7c0d0f 100%);
+    color: #ffffff;
+    border: 1px solid #ff6b6b;
+    border-bottom-color: #4d0708;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow: 0 0 24px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+  }
+  .gate-enter-btn:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 0 34px rgba(224, 49, 49, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    transform: translateY(-1px);
+  }
+  .gate-enter-btn:active {
+    transform: translateY(1px);
+  }
+  .gate-enter-btn:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+  .gate-secondary {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #70706c;
+  }
+  .gate-mute-link {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 2px 0;
+  }
+  .gate-mute-link:hover { color: #ffffff; }
+
   @media (prefers-reduced-motion: reduce) {
     .eq-bars.playing span, .dock-btn.pulse-unlock { animation: none; }
+    #enter-gate { transition: none; }
   }
 </style>
 </head>
 <body>
 
 <div id="crt-overlay"></div>
+
+<!-- RETRO PLAYSTATION ENTRY GATE (UNLOCKS SOUNDTRACK 100% RELIABLY) -->
+<div id="enter-gate" role="dialog" aria-modal="true" aria-labelledby="gate-enter-btn">
+  <div class="gate-card">
+    <div class="gate-chrome">
+      <span>BOARDSUS.PLAYSTATION.COM // 2002&ndash;2010</span>
+      <span>GAPFILES.COM</span>
+    </div>
+    <div class="gate-body">
+      <div class="gate-logos" id="gate-logos"></div>
+      <div class="gate-title">PlayStation.com Official Message Boards Archive</div>
+      <div class="gate-sub">
+        Classic US PlayStation Forums preserved from Wayback snapshots &mdash; PS2, PSP, PS3, PlayStation Underground &amp; G.A.P.
+      </div>
+      <div class="gate-stats" id="gate-stats">Initializing archive memory card&hellip;</div>
+      <button class="gate-enter-btn" id="gate-enter-btn" type="button" onclick="enterArchive(false)">
+        Welcome back. It's been a long time.
+      </button>
+      <div class="gate-secondary">
+        <span>PRESERVED BY <strong style="color:#d8d8d4;">@KRASHPROJECT</strong></span>
+        <button class="gate-mute-link" type="button" onclick="enterArchive(true)">Enter silently (mute audio)</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div id="forum-shell">
   <!-- SLIM RETRO CREDIT STRIP -->
@@ -1223,7 +1386,7 @@
       <button class="dock-btn" id="btn-crt" onclick="toggleCRT()" title="Toggle retro CRT scanlines (R)">CRT: OFF</button>
     </div>
   </div>
-  <audio id="site-bgm-audio" src="audio/gapfiles_theme.mp3" autoplay playsinline preload="auto" loop></audio>
+  <audio id="site-bgm-audio" src="audio/gapfiles_theme.mp3" playsinline preload="auto" loop></audio>
 
   <!-- CLASSIC CHROME NAVIGATION -->
   <div class="nav-chrome">
@@ -1340,7 +1503,7 @@
   </div>
 </div>
 
-<script src="config.js?v=20261226163902"></script>
+<script src="config.js?v=20261226164406"></script>
 <script>
 // ==================== UI CLICKS & AMBIENT MUSIC ENGINE ====================
 let sfxEnabled = true;
@@ -1805,24 +1968,71 @@ function disarmAutoplayUnlock() {
   });
 }
 
-function initSiteAudio() {
-  const sa = getSiteAudioEl();
-  updateBGMButtonUI();
-  if (bgmMuted) {
-    if (sa) { try { sa.pause(); } catch (e) {} }
-    return;
+function isGateOpen() {
+  const gate = document.getElementById("enter-gate");
+  return !!(gate && !gate.classList.contains("leaving") && gate.style.display !== "none");
+}
+
+function populateGateLogos() {
+  const box = document.getElementById("gate-logos");
+  if (!box || box.childElementCount > 0) return;
+  const psLogo = document.querySelector(".brand-left img.ps-logo");
+  const msgLogo = document.querySelector(".brand-left img.msg-boards");
+  if (psLogo) {
+    const c1 = psLogo.cloneNode(true);
+    c1.removeAttribute("onclick");
+    box.appendChild(c1);
   }
-  if (sa && !sa.paused) {
-    bgmPlaying = true;
+  if (msgLogo) {
+    const c2 = msgLogo.cloneNode(true);
+    c2.removeAttribute("onclick");
+    box.appendChild(c2);
+  }
+}
+
+function updateGateStats() {
+  const el = document.getElementById("gate-stats");
+  if (!el || !ARCHIVE_STATS) return;
+  const boardsCnt = Object.keys(BOARDS_BY_ID).length || ARCHIVE_STATS.boards || 175;
+  el.innerHTML =
+    `<strong>${boardsCnt}</strong> Boards &bull; ` +
+    `<strong>${(ARCHIVE_STATS.fullThreads || 0).toLocaleString()}</strong> Threads &bull; ` +
+    `<strong>${(ARCHIVE_STATS.totalPosts || 0).toLocaleString()}</strong> Posts &bull; ` +
+    `<strong>${(ARCHIVE_STATS.members || 0).toLocaleString()}</strong> Members`;
+}
+
+function enterArchive(silent = false) {
+  const gate = document.getElementById("enter-gate");
+  if (gate && !gate.classList.contains("leaving")) {
+    gate.classList.add("leaving");
+    setTimeout(() => { gate.style.display = "none"; }, 460);
+  }
+  if (silent) {
+    bgmMuted = true;
     bgmAwaitingGesture = false;
+    try { sessionStorage.setItem("gapfiles_bgm_muted", "1"); } catch (e) {}
+    stopBGM();
     updateBGMButtonUI();
     return;
   }
-  startBGM(true);
+  bgmMuted = false;
+  bgmAwaitingGesture = false;
+  try { sessionStorage.removeItem("gapfiles_bgm_muted"); } catch (e) {}
+  playClick(660, 0.06, "triangle", 0.045);
+  startBGM(false);
+}
+
+function initSiteAudio() {
+  populateGateLogos();
+  const sa = getSiteAudioEl();
   if (sa) {
-    sa.addEventListener("canplay", () => {
-      if (!bgmPlaying && !bgmMuted && bgmMood === "theme") startBGM(true);
-    }, { once: true });
+    try { sa.pause(); } catch (e) {}
+    sa.volume = bgmVolume;
+  }
+  updateBGMButtonUI();
+  const enterBtn = document.getElementById("gate-enter-btn");
+  if (enterBtn) {
+    setTimeout(() => { try { enterBtn.focus(); } catch (e) {} }, 60);
   }
 }
 
@@ -2873,6 +3083,13 @@ function toggleSFX() {
 }
 
 window.addEventListener("keydown", (e) => {
+  if (isGateOpen()) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      enterArchive(false);
+    }
+    return;
+  }
   if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
   const k = e.key.toLowerCase();
   if (k === "r") toggleCRT();
@@ -2905,6 +3122,7 @@ async function initArchive() {
     ARCHIVE_STATS = MANIFEST.stats || ARCHIVE_STATS;
     registerMembers(MANIFEST.topMembers || []);
     buildDynamicCategories();
+    updateGateStats();
     goHome();
   } catch (err) {
     showLoading(`Failed to load archive manifest: ${err.message}`);
