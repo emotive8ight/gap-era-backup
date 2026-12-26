@@ -964,7 +964,7 @@
 
   #toast {
     position: fixed;
-    bottom: 62px;
+    bottom: 24px;
     left: 50%;
     transform: translateX(-50%) translateY(15px);
     background: #140909;
@@ -983,21 +983,21 @@
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* ================= FOOTER ================= */
+  /* ================= FOOTER & VISITOR COUNTER ================= */
   .ps-footer {
     background: #0a0a09;
     border-top: 1px solid var(--metallic-border);
-    padding: 6px 16px;
+    padding: 8px 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
     font-size: 9.5px;
     color: var(--text-muted);
     font-family: var(--font-mono);
   }
-  .ps-footer-right { display: flex; align-items: center; gap: 10px; }
+  .ps-footer-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .ps-footer-right img.lithium { height: 15px; }
   .ps-footer-right img.scea { height: 20px; }
   .credit-links { margin-top: 3px; font-size: 9.5px; color: var(--text-muted); }
@@ -1009,18 +1009,37 @@
   }
   .credit-links a:hover { text-decoration: underline; color: #fff; }
 
-  /* ================= MINIMAL AUDIO & VIEW BAR ================= */
-  #audio-bar {
-    position: sticky;
-    bottom: 0;
-    z-index: 45;
-    margin-top: 8px;
-    width: min(98vw, 1380px);
-    background: rgba(16, 16, 15, 0.96);
-    backdrop-filter: blur(6px);
+  .visitor-counter-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #050505;
     border: 1px solid var(--metallic-border);
-    border-top: 2px solid var(--accent);
-    padding: 6px 12px;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
+    padding: 3px 9px;
+    font-family: var(--font-mono);
+  }
+  .vc-label {
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .vc-digits {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--accent-bright);
+    letter-spacing: 0.14em;
+    text-shadow: 0 0 8px var(--accent-glow);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ================= TOP AUDIO DECK & VIEW BAR ================= */
+  #audio-bar {
+    width: 100%;
+    background: linear-gradient(180deg, #161615 0%, #0d0d0c 100%);
+    border-bottom: 1px solid var(--metallic-border);
+    padding: 5px 16px;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -1028,16 +1047,49 @@
     gap: 8px;
     font-size: 11px;
   }
-  #audio-bar.hidden { display: none; }
 
   .bar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .audio-deck-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-right: 2px;
+  }
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+    width: 14px;
+    margin-right: 2px;
+  }
+  .eq-bars span {
+    display: block;
+    width: 2px;
+    height: 3px;
+    background: #444;
+    transition: height 0.15s ease, background 0.15s ease;
+  }
+  .eq-bars.playing span {
+    background: var(--accent-bright);
+    animation: eqBounce 0.75s ease-in-out infinite alternate;
+  }
+  .eq-bars.playing span:nth-child(2) { animation-delay: 0.18s; }
+  .eq-bars.playing span:nth-child(3) { animation-delay: 0.36s; }
+  .eq-bars.playing span:nth-child(4) { animation-delay: 0.12s; }
+  @keyframes eqBounce {
+    0% { height: 3px; }
+    100% { height: 12px; }
+  }
   .dock-btn {
     background: #1c1c1a;
     color: var(--text-primary);
     border: 1px solid #3c3c39;
-    padding: 4px 9px;
+    padding: 3px 9px;
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 10px;
     cursor: pointer;
     transition: all 0.12s ease;
   }
@@ -1048,37 +1100,54 @@
     border-color: var(--accent-bright);
     font-weight: bold;
   }
-  body.era-psp .dock-btn.active { color: #090909; }
+  .dock-btn.pulse-unlock {
+    background: var(--accent);
+    color: #fff;
+    border-color: #ff8080;
+    font-weight: bold;
+    box-shadow: 0 0 10px var(--accent-glow);
+    animation: audioPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes audioPulse {
+    0%, 100% { box-shadow: 0 0 6px var(--accent-glow); }
+    50% { box-shadow: 0 0 16px var(--accent-bright); }
+  }
+  body.era-psp .dock-btn.active,
+  body.era-psp .dock-btn.pulse-unlock { color: #090909; }
 
   .bgm-select {
-    background: #0d0d0c;
+    background: #0b0b0a;
     color: var(--text-primary);
     border: 1px solid #3c3c39;
-    padding: 4px 6px;
+    padding: 3px 6px;
     font-family: var(--font-mono);
     font-size: 10px;
+    max-width: 220px;
+  }
+  .vol-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #0b0b0a;
+    border: 1px solid #2e2e2c;
+    padding: 2px 7px;
   }
   .bgm-vol {
     width: 78px;
     accent-color: var(--accent-bright);
     cursor: pointer;
   }
-  #unhide-pill {
-    position: fixed;
-    bottom: 10px;
-    right: 12px;
-    background: rgba(20, 20, 19, 0.88);
-    color: var(--text-primary);
-    border: 1px solid var(--accent);
-    padding: 5px 10px;
+  .vol-pct {
     font-family: var(--font-mono);
-    font-size: 10px;
-    cursor: pointer;
-    display: none;
-    opacity: 0.35;
-    z-index: 99;
+    font-size: 9.5px;
+    color: var(--text-muted);
+    min-width: 28px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
-  #unhide-pill:hover { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .eq-bars.playing span, .dock-btn.pulse-unlock { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -1118,6 +1187,34 @@
       <button class="console-tab" id="era-psp" onclick="setEra('psp')">PSP Gold</button>
     </div>
   </div>
+
+  <!-- TOP AUDIO PLAYER & VIEW DECK -->
+  <div id="audio-bar" role="region" aria-label="Archive Audio Player">
+    <div class="bar-group">
+      <span class="eq-bars" id="bgm-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="audio-deck-label">SOUNDTRACK</span>
+      <button class="dock-btn" id="btn-bgm" onclick="toggleBGM()" title="Play or pause music (B)">&#9654; Play</button>
+      <button class="dock-btn" id="btn-mute" onclick="toggleMute()" title="Mute or unmute music (U)">&#128266; Mute</button>
+      <div class="vol-wrap" title="Adjust Music Volume">
+        <input class="bgm-vol" id="bgm-vol" type="range" min="0" max="100" value="35" aria-label="Music Volume" oninput="setBGMVolume(this.value)" />
+        <span class="vol-pct" id="bgm-vol-pct">35%</span>
+      </div>
+      <select class="bgm-select" id="bgm-mood" aria-label="Select soundtrack" onchange="changeBGMMood(this.value)">
+        <option value="theme" selected>&#9733; GAPFILES Theme (Main)</option>
+        <option value="midnight">Midnight Pause (Overmono Vibe)</option>
+        <option value="ps2fog">2004 PS2 Memory Fog</option>
+        <option value="ps3xmb">2006 PS3 XMB Drift</option>
+      </select>
+      <button class="dock-btn" id="btn-bgm-next" onclick="nextBGMTrack()" title="Next Track (N)">&#9197;</button>
+      <button class="dock-btn" onclick="document.getElementById('bgm-file-import').click()" title="Load your own MP3/WAV/OGG track">+ Track</button>
+      <input id="bgm-file-import" type="file" accept="audio/*" style="display:none" onchange="loadCustomBGM(event)" />
+    </div>
+    <div class="bar-group">
+      <button class="dock-btn active" id="btn-sfx" onclick="toggleSFX()" title="Toggle UI click sounds (M)">UI Clicks: ON</button>
+      <button class="dock-btn" id="btn-crt" onclick="toggleCRT()" title="Toggle retro CRT scanlines (R)">CRT: OFF</button>
+    </div>
+  </div>
+  <audio id="site-bgm-audio" preload="auto" loop></audio>
 
   <!-- CLASSIC CHROME NAVIGATION -->
   <div class="nav-chrome">
@@ -1159,6 +1256,10 @@
       </div>
     </div>
     <div class="ps-footer-right">
+      <div class="visitor-counter-box" title="Total visits to GAPFILES.COM">
+        <span class="vc-label">Visitors</span>
+        <span class="vc-digits" id="visitor-count">------</span>
+      </div>
       <img class="lithium" src="data:image/gif;base64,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" alt="Powered by Lithium" />
       <img class="scea" src="data:image/gif;base64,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" alt="SCEA" />
     </div>
@@ -1230,30 +1331,7 @@
   </div>
 </div>
 
-<!-- CLEAN AMBIENT AUDIO & VIEW BAR -->
-<div id="audio-bar">
-  <div class="bar-group">
-    <button class="dock-btn" id="btn-bgm" onclick="toggleBGM()">&#9835; Music: OFF (B)</button>
-    <select class="bgm-select" id="bgm-mood" onchange="changeBGMMood(this.value)">
-      <option value="midnight" selected>Midnight Pause (Overmono Vibe)</option>
-      <option value="ps2fog">2004 PS2 Memory Fog</option>
-      <option value="ps3xmb">2006 PS3 XMB Drift</option>
-    </select>
-    <button class="dock-btn" id="btn-bgm-next" onclick="nextBGMTrack()" title="Next Track (N)">&#9197;</button>
-    <input class="bgm-vol" id="bgm-vol" type="range" min="0" max="100" value="35" title="Music Volume" oninput="setBGMVolume(this.value)" />
-    <button class="dock-btn" onclick="document.getElementById('bgm-file-import').click()" title="Load a local MP3/WAV/OGG track">+ Track</button>
-    <input id="bgm-file-import" type="file" accept="audio/*" style="display:none" onchange="loadCustomBGM(event)" />
-  </div>
-  <div class="bar-group">
-    <button class="dock-btn active" id="btn-sfx" onclick="toggleSFX()">UI Clicks: ON (M)</button>
-    <button class="dock-btn" id="btn-crt" onclick="toggleCRT()">CRT: OFF (R)</button>
-    <button class="dock-btn" onclick="toggleBar()">Hide Bar (H)</button>
-  </div>
-</div>
-
-<button id="unhide-pill" onclick="toggleBar()">Show Audio Bar (H)</button>
-
-<script src="config.js?v=20261226155506"></script>
+<script src="config.js?v=20261226163348"></script>
 <script>
 // ==================== UI CLICKS & AMBIENT MUSIC ENGINE ====================
 let sfxEnabled = true;
@@ -1278,8 +1356,11 @@ function playClick(freq = 540, dur = 0.04, type = "triangle", vol = 0.045) {
 }
 
 let bgmPlaying = false;
-let bgmMood = "midnight";
+let bgmMuted = false;
+try { bgmMuted = sessionStorage.getItem("gapfiles_bgm_muted") === "1"; } catch (e) {}
+let bgmMood = "theme";
 let bgmVolume = 0.35;
+let bgmAwaitingGesture = false;
 let bgmMasterGain = null;
 let bgmFilter = null;
 let bgmDelayL = null;
@@ -1287,6 +1368,7 @@ let bgmDelayR = null;
 let bgmTimers = [];
 let bgmActiveVoices = [];
 let bgmChordStep = 0;
+let siteAudioEl = null;
 let customAudioEl = null;
 let customAudioUrl = null;
 
@@ -1385,7 +1467,7 @@ function registerVoice(osc, gain) {
 }
 
 function playAmbientChord() {
-  if (!bgmPlaying || bgmMood === "custom" || !audioCtx || !bgmFilter) return;
+  if (!bgmPlaying || bgmMood === "theme" || bgmMood === "custom" || !audioCtx || !bgmFilter) return;
   const preset = AMBIENT_PRESETS[bgmMood] || AMBIENT_PRESETS.midnight;
   const chord = preset.chords[bgmChordStep % preset.chords.length];
   bgmChordStep++;
@@ -1433,7 +1515,7 @@ function playAmbientChord() {
   for (let d = 0; d < dropCount; d++) {
     const delayMs = 600 + d * Math.floor((preset.chordMs - 1400) / dropCount) + Math.floor(Math.random() * 450);
     const tid = setTimeout(() => {
-      if (!bgmPlaying || bgmMood === "custom" || !audioCtx || !bgmFilter) return;
+      if (!bgmPlaying || bgmMood === "theme" || bgmMood === "custom" || !audioCtx || !bgmFilter) return;
       const nFreq = chord.bells[Math.floor(Math.random() * chord.bells.length)];
       const t0 = audioCtx.currentTime;
       const bell = audioCtx.createOscillator();
@@ -1455,44 +1537,136 @@ function playAmbientChord() {
   bgmTimers.push(setTimeout(playAmbientChord, preset.chordMs - 900));
 }
 
-const TRACK_CYCLE_ORDER = ["midnight", "ps2fog", "ps3xmb"];
+const TRACK_CYCLE_ORDER = ["theme", "midnight", "ps2fog", "ps3xmb"];
+
+function effectiveVolume() {
+  return bgmMuted ? 0 : bgmVolume;
+}
+
+function getSiteAudioEl() {
+  if (!siteAudioEl) {
+    siteAudioEl = document.getElementById("site-bgm-audio");
+    if (siteAudioEl && !siteAudioEl.getAttribute("src")) {
+      const cfg = window.GAPFILES_CONFIG || {};
+      const vq = cfg.buildVersion ? `?v=${encodeURIComponent(cfg.buildVersion)}` : "";
+      siteAudioEl.src = `audio/gapfiles_theme.mp3${vq}`;
+      siteAudioEl.loop = true;
+    }
+  }
+  return siteAudioEl;
+}
+
+function syncAudioLevels() {
+  const eff = effectiveVolume();
+  const sa = getSiteAudioEl();
+  if (sa) { sa.volume = bgmVolume; sa.muted = bgmMuted; }
+  if (customAudioEl) { customAudioEl.volume = bgmVolume; customAudioEl.muted = bgmMuted; }
+  if (bgmPlaying && bgmMood !== "theme" && bgmMood !== "custom" && audioCtx && bgmMasterGain) {
+    bgmMasterGain.gain.setTargetAtTime(Math.max(0.0001, eff * 0.72), audioCtx.currentTime, 0.12);
+  }
+}
 
 function updateBGMButtonUI() {
   const btn = document.getElementById("btn-bgm");
-  if (!btn) return;
-  btn.textContent = bgmPlaying ? "♫ Music: ON (B)" : "♫ Music: OFF (B)";
-  btn.classList.toggle("active", bgmPlaying);
+  const muteBtn = document.getElementById("btn-mute");
+  const eq = document.getElementById("bgm-eq");
+  const pct = document.getElementById("bgm-vol-pct");
+  if (btn) {
+    if (bgmAwaitingGesture && !bgmPlaying && !bgmMuted) {
+      btn.textContent = "▶ Start Audio";
+      btn.classList.remove("active");
+      btn.classList.add("pulse-unlock");
+    } else {
+      btn.classList.remove("pulse-unlock");
+      btn.textContent = bgmPlaying ? "❚❚ Pause" : "▶ Play";
+      btn.classList.toggle("active", bgmPlaying && !bgmMuted);
+    }
+  }
+  if (muteBtn) {
+    const effectivelyMuted = bgmMuted || bgmVolume <= 0.001;
+    muteBtn.textContent = effectivelyMuted ? "🔇 Unmute" : "🔊 Mute";
+    muteBtn.classList.toggle("active", effectivelyMuted);
+  }
+  if (eq) {
+    eq.classList.toggle("playing", bgmPlaying && !bgmMuted && bgmVolume > 0.001);
+  }
+  if (pct) {
+    pct.textContent = bgmMuted ? "0%" : `${Math.round(bgmVolume * 100)}%`;
+  }
 }
 
-function startBGM() {
-  bgmPlaying = true;
-  updateBGMButtonUI();
+function startBGM(isAutoplayAttempt = false) {
+  bgmAwaitingGesture = false;
   clearBGMTimers();
   stopActiveVoices(0.2);
-  if (bgmMood === "custom" && customAudioEl) {
-    customAudioEl.volume = bgmVolume;
-    customAudioEl.play().catch(() => {});
+  const sa = getSiteAudioEl();
+
+  if (bgmMood === "theme" && sa) {
+    if (customAudioEl) { try { customAudioEl.pause(); } catch (e) {} }
+    if (audioCtx && bgmMasterGain) bgmMasterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.2);
+    sa.volume = bgmVolume;
+    sa.muted = bgmMuted;
+    const p = sa.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        bgmPlaying = true;
+        bgmAwaitingGesture = false;
+        updateBGMButtonUI();
+      }).catch(() => {
+        bgmPlaying = false;
+        if (isAutoplayAttempt && !bgmMuted) {
+          bgmAwaitingGesture = true;
+          armAutoplayUnlock();
+        }
+        updateBGMButtonUI();
+      });
+    } else {
+      bgmPlaying = true;
+      updateBGMButtonUI();
+    }
     return;
   }
+
+  if (sa) { try { sa.pause(); } catch (e) {} }
+
+  if (bgmMood === "custom" && customAudioEl) {
+    if (audioCtx && bgmMasterGain) bgmMasterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.2);
+    customAudioEl.volume = bgmVolume;
+    customAudioEl.muted = bgmMuted;
+    customAudioEl.play().then(() => {
+      bgmPlaying = true;
+      updateBGMButtonUI();
+    }).catch(() => {
+      bgmPlaying = false;
+      updateBGMButtonUI();
+    });
+    return;
+  }
+
+  bgmPlaying = true;
   ensureBGMBus();
   const now = audioCtx.currentTime;
   bgmMasterGain.gain.cancelScheduledValues(now);
-  bgmMasterGain.gain.setTargetAtTime(bgmVolume * 0.72, now, 0.45);
+  bgmMasterGain.gain.setTargetAtTime(Math.max(0.0001, effectiveVolume() * 0.72), now, 0.45);
   bgmChordStep = 0;
   playAmbientChord();
+  updateBGMButtonUI();
 }
 
 function stopBGM() {
   bgmPlaying = false;
+  bgmAwaitingGesture = false;
   clearBGMTimers();
   stopActiveVoices(0.35);
-  updateBGMButtonUI();
+  const sa = getSiteAudioEl();
+  if (sa) { try { sa.pause(); } catch (e) {} }
   if (customAudioEl) { try { customAudioEl.pause(); } catch (e) {} }
   if (audioCtx && bgmMasterGain) {
     const now = audioCtx.currentTime;
     bgmMasterGain.gain.cancelScheduledValues(now);
     bgmMasterGain.gain.setTargetAtTime(0.0001, now, 0.25);
   }
+  updateBGMButtonUI();
 }
 
 function toggleBGM() {
@@ -1500,40 +1674,52 @@ function toggleBGM() {
     stopBGM();
     showToast("Music paused");
   } else {
-    startBGM();
+    if (bgmMuted) {
+      bgmMuted = false;
+      try { sessionStorage.removeItem("gapfiles_bgm_muted"); } catch (e) {}
+    }
+    startBGM(false);
     const sel = document.getElementById("bgm-mood");
     showToast(`Now playing: ${sel ? sel.options[sel.selectedIndex].text : bgmMood}`);
   }
 }
 
+function toggleMute() {
+  bgmMuted = !bgmMuted;
+  bgmAwaitingGesture = false;
+  try {
+    if (bgmMuted) sessionStorage.setItem("gapfiles_bgm_muted", "1");
+    else sessionStorage.removeItem("gapfiles_bgm_muted");
+  } catch (e) {}
+  syncAudioLevels();
+  if (!bgmMuted && !bgmPlaying) {
+    startBGM(false);
+  }
+  updateBGMButtonUI();
+  showToast(bgmMuted ? "Audio muted" : `Audio unmuted (${Math.round(bgmVolume * 100)}%)`);
+}
+
 function setBGMVolume(val) {
   bgmVolume = Math.max(0, Math.min(1, Number(val) / 100));
-  if (customAudioEl) customAudioEl.volume = bgmVolume;
-  if (bgmPlaying && bgmMood !== "custom" && audioCtx && bgmMasterGain) {
-    bgmMasterGain.gain.setTargetAtTime(bgmVolume * 0.72, audioCtx.currentTime, 0.12);
+  if (bgmVolume > 0 && bgmMuted) {
+    bgmMuted = false;
+    try { sessionStorage.removeItem("gapfiles_bgm_muted"); } catch (e) {}
   }
+  syncAudioLevels();
+  updateBGMButtonUI();
 }
 
 function changeBGMMood(mood) {
   bgmMood = mood;
   clearBGMTimers();
   stopActiveVoices(0.35);
+  const sa = getSiteAudioEl();
+  if (sa && mood !== "theme") { try { sa.pause(); } catch (e) {} }
   if (customAudioEl && mood !== "custom") { try { customAudioEl.pause(); } catch (e) {} }
-  if (bgmPlaying) {
-    if (mood === "custom" && customAudioEl) {
-      if (audioCtx && bgmMasterGain) bgmMasterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.2);
-      customAudioEl.volume = bgmVolume;
-      customAudioEl.play().catch(() => {});
-      const sel = document.getElementById("bgm-mood");
-      if (sel) showToast(`Switched music: ${sel.options[sel.selectedIndex].text}`);
-    } else {
-      ensureBGMBus();
-      bgmMasterGain.gain.setTargetAtTime(bgmVolume * 0.72, audioCtx.currentTime, 0.4);
-      bgmChordStep = 0;
-      bgmTimers.push(setTimeout(() => { if (bgmPlaying) playAmbientChord(); }, 220));
-      const sel = document.getElementById("bgm-mood");
-      if (sel) showToast(`Switched music: ${sel.options[sel.selectedIndex].text}`);
-    }
+  if (bgmPlaying || bgmAwaitingGesture) {
+    startBGM(false);
+    const sel = document.getElementById("bgm-mood");
+    if (sel) showToast(`Switched music: ${sel.options[sel.selectedIndex].text}`);
   }
 }
 
@@ -1543,8 +1729,8 @@ function nextBGMTrack() {
   const sel = document.getElementById("bgm-mood");
   if (sel) sel.value = nextMood;
   bgmMood = nextMood;
-  if (!bgmPlaying) startBGM();
-  else changeBGMMood(nextMood);
+  startBGM(false);
+  if (sel) showToast(`Now playing: ${sel.options[sel.selectedIndex].text}`);
 }
 
 function loadCustomBGM(ev) {
@@ -1563,8 +1749,79 @@ function loadCustomBGM(ev) {
     sel.value = "custom";
   }
   bgmMood = "custom";
-  startBGM();
+  bgmMuted = false;
+  startBGM(false);
   showToast(`Looping custom track: ${file.name}`);
+}
+
+let unlockArmed = false;
+function armAutoplayUnlock() {
+  if (unlockArmed) return;
+  unlockArmed = true;
+  const onFirstGesture = (ev) => {
+    window.removeEventListener("pointerdown", onFirstGesture, true);
+    window.removeEventListener("keydown", onFirstGesture, true);
+    unlockArmed = false;
+    if (!bgmAwaitingGesture || bgmMuted || bgmPlaying) return;
+    if (ev && ev.target && ev.target.closest && ev.target.closest("#btn-mute, #btn-bgm")) return;
+    startBGM(false);
+  };
+  window.addEventListener("pointerdown", onFirstGesture, true);
+  window.addEventListener("keydown", onFirstGesture, true);
+}
+
+function initSiteAudio() {
+  updateBGMButtonUI();
+  if (!bgmMuted) {
+    startBGM(true);
+  }
+}
+
+// ==================== RETRO VISITOR COUNTER (ABACUS API) ====================
+function formatVisitorNumber(n) {
+  const num = Math.max(0, Math.floor(Number(n) || 0));
+  const padded = String(num).padStart(6, "0");
+  return padded.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+async function initVisitorCounter() {
+  const el = document.getElementById("visitor-count");
+  if (!el) return;
+  const host = (window.location.hostname || "").toLowerCase();
+  const isLocal = !host || host === "localhost" || host === "127.0.0.1" || window.location.protocol === "file:";
+  let alreadyCounted = false;
+  try { alreadyCounted = sessionStorage.getItem("gapfiles_visit_counted") === "1"; } catch (e) {}
+
+  const action = (isLocal || alreadyCounted) ? "get" : "hit";
+  const url = `https://abacus.jasoncameron.dev/${action}/gapfiles.com/visits`;
+
+  try {
+    const res = await fetch(url, { mode: "cors", cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && typeof data.value === "number") {
+        el.textContent = formatVisitorNumber(data.value);
+        try {
+          localStorage.setItem("gapfiles_last_visits", String(data.value));
+          if (action === "hit") sessionStorage.setItem("gapfiles_visit_counted", "1");
+        } catch (e) {}
+        return;
+      }
+    } else if (res.status === 404 && action === "get") {
+      el.textContent = "000,000";
+      return;
+    }
+  } catch (e) {}
+
+  // Fallback to last cached count if offline or blocked by ad-blocker
+  try {
+    const cached = localStorage.getItem("gapfiles_last_visits");
+    if (cached) {
+      el.textContent = formatVisitorNumber(Number(cached));
+      return;
+    }
+  } catch (e) {}
+  el.textContent = "000,001";
 }
 
 // ==================== SCALABLE CHUNKED ARCHIVE ENGINE (GAPFILES.COM) ====================
@@ -2556,29 +2813,23 @@ function setEra(era) {
 
 function toggleCRT() {
   const on = document.body.classList.toggle("crt-on");
-  document.getElementById("btn-crt").textContent = on ? "CRT: ON (R)" : "CRT: OFF (R)";
+  document.getElementById("btn-crt").textContent = on ? "CRT: ON" : "CRT: OFF";
   document.getElementById("btn-crt").classList.toggle("active", on);
 }
 
 function toggleSFX() {
   sfxEnabled = !sfxEnabled;
-  document.getElementById("btn-sfx").textContent = sfxEnabled ? "UI Clicks: ON (M)" : "UI Clicks: OFF (M)";
+  document.getElementById("btn-sfx").textContent = sfxEnabled ? "UI Clicks: ON" : "UI Clicks: OFF";
   document.getElementById("btn-sfx").classList.toggle("active", sfxEnabled);
-}
-
-function toggleBar() {
-  const bar = document.getElementById("audio-bar");
-  const hidden = bar.classList.toggle("hidden");
-  document.getElementById("unhide-pill").style.display = hidden ? "block" : "none";
 }
 
 window.addEventListener("keydown", (e) => {
   if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
   const k = e.key.toLowerCase();
-  if (k === "h") toggleBar();
   if (k === "r") toggleCRT();
   if (k === "m") toggleSFX();
   if (k === "b") toggleBGM();
+  if (k === "u") toggleMute();
   if (k === "n") nextBGMTrack();
   if (k === "escape") {
     closeModal("media-modal");
@@ -2591,6 +2842,8 @@ window.addEventListener("keydown", (e) => {
 
 // Init Forum Home via lightweight manifest.json
 async function initArchive() {
+  initSiteAudio();
+  initVisitorCounter();
   if (window.location.protocol === "file:") {
     showLoading("Open via PREVIEW_GAPFILES_LOCALLY.bat (http://localhost:8788) or https://gapfiles.com — browsers block loading JSON chunks from file:// paths.");
     return;
