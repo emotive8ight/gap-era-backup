@@ -1428,7 +1428,6 @@
       <button class="nav-btn" id="nav-board" onclick="openBoard(currentBoardId)">&#128203; Board Index</button>
       <button class="nav-btn" id="nav-thread" onclick="openActiveThread()">&#128172; Active Thread</button>
       <button class="nav-btn" id="nav-members" onclick="openMembers()">&#128101; Members</button>
-      <button class="nav-btn" onclick="openQuickReply()">&#9998; Post Reply</button>
     </div>
     <div class="search-mini">
       <input id="global-search" type="text" placeholder="Search threads, posts, members..." oninput="handleSearch()" />
@@ -1505,41 +1504,7 @@
   </div>
 </div>
 
-<div class="modal-bg" id="reply-modal" onclick="if(event.target===this) closeModal('reply-modal')">
-  <div class="popup-box">
-    <div class="cat-header">
-      <span>&#9998; POST REPLY TO THREAD</span>
-      <button class="mini-tool-btn" onclick="closeModal('reply-modal')">X</button>
-    </div>
-    <div class="popup-body">
-      <label>PlayStation.com Handle
-        <input id="qr-user" value="PlayStation_Member" />
-      </label>
-      <label>Member Rank
-        <select id="qr-rank">
-          <option value="#687DBB|Senior Member">Steel Blue — Senior Member</option>
-          <option value="#A5A663|G.A.P. Member">Olive Gold — G.A.P. Member</option>
-          <option value="#52A347|MVP">MVP Green — PlayStation MVP</option>
-          <option value="#E03131|Veteran Member">Crimson — Veteran Member</option>
-          <option value="#C97A3D|Spec Op">Orange — Spec Op</option>
-          <option value="#9B59B6|PlayStation.com Moderator">Purple — Moderator</option>
-        </select>
-      </label>
-      <label>Message
-        <textarea id="qr-body" rows="4" placeholder="Write a reply..."></textarea>
-      </label>
-      <label>Signature (Optional)
-        <input id="qr-sig" placeholder="Optional forum signature" />
-      </label>
-      <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:12px;">
-        <button class="dock-btn" onclick="closeModal('reply-modal')">Cancel</button>
-        <button class="dock-btn active" onclick="submitQuickReply()">Submit Reply</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script src="config.js?v=20261228105147"></script>
+<script src="config.js?v=20261228110124"></script>
 <script>
 // ==================== UI CLICKS & AMBIENT MUSIC ENGINE ====================
 let sfxEnabled = true;
@@ -2742,7 +2707,6 @@ function buildPostHtml(p, idx) {
       <div class="post-topbar">
         <div class="post-subject-txt">${safeSubj}</div>
         <div class="post-top-tools">
-          <button class="mini-tool-btn" onclick="openQuickReply(${idx})">Quote / Reply</button>
           <button class="mini-tool-btn" onclick="openModNoticeIdx(${idx})">Options &#9662;</button>
         </div>
       </div>
@@ -2824,7 +2788,6 @@ function renderThread() {
   ws.innerHTML = `
     <div class="thread-action-bar">
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <button class="mini-tool-btn" style="background:var(--accent);color:#fff;border-color:var(--accent-bright);" onclick="openQuickReply()">&#9998; Reply</button>
         <button class="mini-tool-btn" onclick="openBoard('${escapeHtml(t.boardId)}')">&#128203; ${escapeHtml(boardDisplayName(t.boardId))}</button>
         ${snapLinks}
       </div>
@@ -3025,51 +2988,6 @@ function openModNoticeIdx(idx) {
   document.getElementById("mod-modal").classList.add("open");
 }
 
-let replyQuoteObj = null;
-function openQuickReply(quotePostIdx = null) {
-  playClick(600, 0.04);
-  replyQuoteObj = null;
-  if (quotePostIdx !== null && THREADS[currentThreadId]) {
-    const p = (THREADS[currentThreadId].pages[currentPageNum] || [])[quotePostIdx];
-    if (p) replyQuoteObj = { who: `${p.author} wrote:`, text: String(p.body || "").slice(0, 260) };
-  }
-  document.getElementById("qr-body").value = "";
-  document.getElementById("reply-modal").classList.add("open");
-}
-
-function submitQuickReply() {
-  const user = document.getElementById("qr-user").value.trim() || "PlayStation_Member";
-  const [color, rank] = document.getElementById("qr-rank").value.split("|");
-  const body = document.getElementById("qr-body").value.trim();
-  const sig = document.getElementById("qr-sig").value.trim();
-  if (!body) return;
-  if (!THREADS[currentThreadId]) openActiveThread();
-  const t = THREADS[currentThreadId];
-  const arr = t.pages[currentPageNum] || t.pages[Object.keys(t.pages)[0]];
-  const nowStr = new Date().toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" }).replace(/\//g, "-");
-  const newPost = {
-    msgNum: `${arr.length + 1} of ${arr.length + 1}`,
-    views: "—",
-    date: nowStr,
-    author: user,
-    color: color,
-    rank: rank,
-    posts: "1",
-    reg: nowStr,
-    subject: "Re: " + t.title,
-    body: body,
-    sig: sig,
-    receipt: "LOCAL SESSION POST • boardsus.playstation.com"
-  };
-  if (replyQuoteObj) newPost.quote = replyQuoteObj;
-  arr.push(newPost);
-  t.replies = (t.replies || 0) + 1;
-  closeModal("reply-modal");
-  openThread(currentThreadId, currentPageNum);
-  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-  showToast(`Posted reply as ${user}`);
-}
-
 function handleSearch() {
   clearTimeout(searchDebounce);
   searchDebounce = setTimeout(() => {
@@ -3145,7 +3063,6 @@ window.addEventListener("keydown", (e) => {
     closeModal("profile-modal");
     closeModal("about-modal");
     closeModal("mod-modal");
-    closeModal("reply-modal");
   }
 });
 
@@ -3289,7 +3206,6 @@ async function startShowcaseDemo() {
     closeModal("profile-modal");
     closeModal("about-modal");
     closeModal("media-modal");
-    closeModal("reply-modal");
     if (document.body.classList.contains("crt-on")) toggleCRT();
     setEra("ps3");
     goHome();
@@ -3351,20 +3267,10 @@ async function startShowcaseDemo() {
     }
     if (demoAbort) break;
     await demoSmoothScrollTo(460, 1200);
-    await demoSleep(1200);
+    await demoSleep(1400);
     if (demoAbort) break;
 
-    // 6. Post Reply tab (brief peek at classic Lithium reply box, then close)
-    const replyTabBtn = document.querySelector('.nav-pills button[onclick="openQuickReply()"]');
-    if (replyTabBtn) {
-      await demoMoveAndClick(replyTabBtn, 1400);
-      const replyClose = document.querySelector('#reply-modal .mini-tool-btn');
-      if (replyClose) await demoMoveAndClick(replyClose, 500);
-      else closeModal("reply-modal");
-    }
-    if (demoAbort) break;
-
-    // 7. Scroll cleanly to top -> CRT scanlines ON -> Footer & retro Visitors Counter -> CRT OFF
+    // 6. Scroll cleanly to top -> CRT scanlines ON -> Footer & retro Visitors Counter -> CRT OFF
     await demoSmoothScrollTo(0, 700);
     await demoMoveAndClick(document.getElementById("btn-crt"), 1600);
     if (demoAbort) break;
