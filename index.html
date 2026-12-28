@@ -1300,13 +1300,15 @@
     position: fixed;
     top: -60px;
     left: -60px;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
+    margin-left: -4px;
+    margin-top: -2px;
     z-index: 200;
     pointer-events: none;
     display: none;
-    transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), top 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.12s ease;
-    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
+    transition: left 0.52s cubic-bezier(0.22, 1, 0.36, 1), top 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.12s ease;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.9));
   }
   #demo-cursor.clicking { transform: scale(0.84); }
   .demo-ripple {
@@ -1537,7 +1539,7 @@
   </div>
 </div>
 
-<script src="config.js?v=20261228104318"></script>
+<script src="config.js?v=20261228105147"></script>
 <script>
 // ==================== UI CLICKS & AMBIENT MUSIC ENGINE ====================
 let sfxEnabled = true;
@@ -3186,12 +3188,17 @@ function ensureDemoCursor() {
 async function demoMoveAndClick(el, afterMs = 1200) {
   if (demoAbort || !el) return false;
   const cur = ensureDemoCursor();
-  const rect = el.getBoundingClientRect();
-  const x = Math.max(12, Math.min(window.innerWidth - 20, rect.left + rect.width * 0.5));
-  const y = Math.max(12, Math.min(window.innerHeight - 20, rect.top + rect.height * 0.5));
+  let rect = el.getBoundingClientRect();
+  if (rect.top < 4 || rect.bottom > window.innerHeight - 4) {
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+    await demoSleep(80);
+    rect = el.getBoundingClientRect();
+  }
+  const x = Math.max(8, Math.min(window.innerWidth - 12, rect.left + rect.width * 0.5));
+  const y = Math.max(8, Math.min(window.innerHeight - 12, rect.top + rect.height * 0.5));
   cur.style.left = `${x}px`;
   cur.style.top = `${y}px`;
-  await demoSleep(600);
+  await demoSleep(580);
   if (demoAbort) return false;
   cur.classList.add("clicking");
   const rip = document.createElement("div");
@@ -3205,6 +3212,30 @@ async function demoMoveAndClick(el, afterMs = 1200) {
   cur.classList.remove("clicking");
   await demoSleep(afterMs);
   return !demoAbort;
+}
+
+async function demoSlideVolume(volEl, targetVal, afterMs = 800) {
+  if (demoAbort || !volEl) return;
+  const cur = ensureDemoCursor();
+  const rect = volEl.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, targetVal / 100));
+  const x = rect.left + rect.width * ratio;
+  const y = rect.top + rect.height * 0.5;
+  cur.style.left = `${x}px`;
+  cur.style.top = `${y}px`;
+  await demoSleep(550);
+  if (demoAbort) return;
+  const startVal = Number(volEl.value || 35);
+  const steps = 10;
+  for (let i = 1; i <= steps; i++) {
+    if (demoAbort) return;
+    const v = Math.round(startVal + (targetVal - startVal) * (i / steps));
+    volEl.value = String(v);
+    setBGMVolume(v);
+    cur.style.left = `${rect.left + rect.width * (v / 100)}px`;
+    await demoSleep(45);
+  }
+  await demoSleep(afterMs);
 }
 
 async function demoTypeInto(inputEl, text) {
@@ -3221,7 +3252,9 @@ async function demoTypeInto(inputEl, text) {
   }
 }
 
-async function demoSmoothScrollTo(targetY, durationMs = 1400) {
+async function demoSmoothScrollTo(targetY, durationMs = 1200) {
+  const prevBehavior = document.documentElement.style.scrollBehavior;
+  document.documentElement.style.scrollBehavior = "auto";
   const startY = window.scrollY;
   const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const clamped = Math.max(0, Math.min(maxY, targetY));
@@ -3229,10 +3262,13 @@ async function demoSmoothScrollTo(targetY, durationMs = 1400) {
   while (!demoAbort) {
     const p = Math.min(1, (performance.now() - t0) / durationMs);
     const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-    window.scrollTo(0, startY + (clamped - startY) * ease);
+    window.scrollTo({ top: startY + (clamped - startY) * ease, behavior: "instant" });
     if (p >= 1) break;
     await demoSleep(16);
   }
+  window.scrollTo({ top: clamped, behavior: "instant" });
+  document.documentElement.style.scrollBehavior = prevBehavior;
+  await demoSleep(90);
 }
 
 async function startShowcaseDemo() {
@@ -3247,80 +3283,111 @@ async function startShowcaseDemo() {
     const handle = sampleHandles[cycle % sampleHandles.length];
     cycle++;
 
-    // Ensure clean starting state on Forum Home
+    // Clean start on Forum Home (music keeps playing smoothly!)
     const searchEl = document.getElementById("global-search");
     if (searchEl) searchEl.value = "";
     closeModal("profile-modal");
     closeModal("about-modal");
     closeModal("media-modal");
+    closeModal("reply-modal");
     if (document.body.classList.contains("crt-on")) toggleCRT();
     setEra("ps3");
     goHome();
-    await demoSleep(2200);
+    await demoSmoothScrollTo(0, 250);
+    await demoSleep(1900);
     if (demoAbort) break;
 
-    // Gentle scroll peek on Forum Home
-    await demoSmoothScrollTo(260, 950);
-    await demoSleep(700);
-    await demoSmoothScrollTo(0, 750);
-    if (demoAbort) break;
-
-    // Showcase classic PlayStation console skins
-    await demoMoveAndClick(document.getElementById("era-ps2"), 1200);
-    await demoMoveAndClick(document.getElementById("era-psp"), 1200);
-    await demoMoveAndClick(document.getElementById("era-ps3"), 900);
-    if (demoAbort) break;
-
-    // Open Members Directory
-    await demoMoveAndClick(document.getElementById("nav-members"), 1400);
-    if (demoAbort) break;
-
-    // Type username into Search bar
-    if (searchEl) {
-      await demoMoveAndClick(searchEl, 250);
-      await demoTypeInto(searchEl, handle);
-      await demoSleep(1300);
+    // 1. Show off the top Soundtrack Audio Deck (Volume slider + Mute/Unmute while theme rocks)
+    const volEl = document.getElementById("bgm-vol");
+    if (volEl) {
+      await demoSlideVolume(volEl, 60, 750);
+      await demoSlideVolume(volEl, 40, 550);
+    }
+    const muteBtn = document.getElementById("btn-mute");
+    if (muteBtn) {
+      await demoMoveAndClick(muteBtn, 650);
+      await demoMoveAndClick(muteBtn, 850);
     }
     if (demoAbort) break;
 
-    // Click matching member row to open Profile modal
+    // 2. Show off ALL 3 PlayStation Console Skins (PS2 Steel -> PSP Gold -> PS3 Crimson)
+    await demoMoveAndClick(document.getElementById("era-ps2"), 1150);
+    await demoMoveAndClick(document.getElementById("era-psp"), 1150);
+    await demoMoveAndClick(document.getElementById("era-ps3"), 850);
+    if (demoAbort) break;
+
+    // 3. Board Index tab (all boards + filters)
+    await demoMoveAndClick(document.getElementById("nav-board"), 1500);
+    if (demoAbort) break;
+
+    // 4. Members tab + live username search + Member Profile popup
+    await demoMoveAndClick(document.getElementById("nav-members"), 1300);
+    if (demoAbort) break;
+    if (searchEl) {
+      await demoMoveAndClick(searchEl, 220);
+      await demoTypeInto(searchEl, handle);
+      await demoSleep(1200);
+    }
+    if (demoAbort) break;
     const memberRow = document.querySelector("#workspace tr.t-row");
     if (memberRow) {
-      await demoMoveAndClick(memberRow, 1900);
+      await demoMoveAndClick(memberRow, 1800);
       if (demoAbort) break;
       const viewAllBtn = document.querySelector("#profile-inner button.dock-btn.active");
       if (viewAllBtn) {
-        await demoMoveAndClick(viewAllBtn, 1600);
+        await demoMoveAndClick(viewAllBtn, 1500);
       } else {
         closeModal("profile-modal");
       }
     }
     if (demoAbort) break;
 
-    // Open first readable thread
+    // 5. Active Thread tab (open classic thread, scroll posts/avatars)
     const threadRow = document.querySelector("#workspace tr.t-row");
     if (threadRow) {
-      await demoMoveAndClick(threadRow, 1800);
-      if (demoAbort) break;
-      // Smoothly scroll through posts, avatars, and quotes
-      await demoSmoothScrollTo(520, 1400);
-      await demoSleep(1400);
-      if (demoAbort) break;
-      // Toggle retro CRT scanlines ON
-      await demoSmoothScrollTo(0, 750);
-      await demoMoveAndClick(document.getElementById("btn-crt"), 1700);
-      if (demoAbort) break;
-      // Scroll to bottom footer & retro Visitors counter
-      await demoSmoothScrollTo(document.documentElement.scrollHeight, 1500);
-      await demoSleep(1900);
-      if (demoAbort) break;
-      // Turn CRT back OFF before next clean loop
-      await demoSmoothScrollTo(0, 750);
-      if (document.body.classList.contains("crt-on")) {
-        await demoMoveAndClick(document.getElementById("btn-crt"), 600);
-      }
+      await demoMoveAndClick(threadRow, 1700);
+    } else {
+      await demoMoveAndClick(document.getElementById("nav-thread"), 1700);
     }
-    await demoSleep(600);
+    if (demoAbort) break;
+    await demoSmoothScrollTo(460, 1200);
+    await demoSleep(1200);
+    if (demoAbort) break;
+
+    // 6. Post Reply tab (brief peek at classic Lithium reply box, then close)
+    const replyTabBtn = document.querySelector('.nav-pills button[onclick="openQuickReply()"]');
+    if (replyTabBtn) {
+      await demoMoveAndClick(replyTabBtn, 1400);
+      const replyClose = document.querySelector('#reply-modal .mini-tool-btn');
+      if (replyClose) await demoMoveAndClick(replyClose, 500);
+      else closeModal("reply-modal");
+    }
+    if (demoAbort) break;
+
+    // 7. Scroll cleanly to top -> CRT scanlines ON -> Footer & retro Visitors Counter -> CRT OFF
+    await demoSmoothScrollTo(0, 700);
+    await demoMoveAndClick(document.getElementById("btn-crt"), 1600);
+    if (demoAbort) break;
+    await demoSmoothScrollTo(document.documentElement.scrollHeight, 1400);
+    await demoSleep(1800);
+    if (demoAbort) break;
+    await demoSmoothScrollTo(0, 700);
+    if (document.body.classList.contains("crt-on")) {
+      await demoMoveAndClick(document.getElementById("btn-crt"), 550);
+    }
+    if (demoAbort) break;
+
+    // 8. About button (preservation project stats & links) -> close -> Forum Home tab
+    const aboutBtn = document.querySelector(".about-mini-btn");
+    if (aboutBtn) {
+      await demoMoveAndClick(aboutBtn, 1800);
+      const aboutClose = document.querySelector("#about-modal .mini-tool-btn");
+      if (aboutClose) await demoMoveAndClick(aboutClose, 500);
+      else closeModal("about-modal");
+    }
+    if (demoAbort) break;
+    if (searchEl) searchEl.value = "";
+    await demoMoveAndClick(document.getElementById("nav-home"), 800);
   }
 }
 
