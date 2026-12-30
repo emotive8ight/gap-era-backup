@@ -3,6 +3,6 @@ window.GAPFILES_CONFIG = {
   "indexBase": "data",
   "bulkBase": "data",
   "mediaBase": "media",
-  "buildVersion": "20261228110124",
+  "buildVersion": "20261229215638",
   "r2Enabled": false
 };
